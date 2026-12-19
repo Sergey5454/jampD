@@ -1,0 +1,8 @@
+#!/bin/bash
+set -e
+
+# Останавливаем сервис перед удалением
+if systemctl is-active --quiet jampd-server; then
+    echo "Stopping jampd-server before removal..."
+    systemctl stop jampd-server
+fi

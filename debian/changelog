@@ -1,0 +1,12 @@
+jampd-server (0.1.0-1) unstable; urgency=medium
+
+  * Initial release
+  - TLS 1.3 encryption with uTLS Chrome fingerprint
+  - Ed25519 authentication with challenge/response
+  - WebSocket transport with binary framing
+  - ACME (Let's Encrypt) certificate support
+  - Built-in fail2ban for sshd protection
+  - Full-tunnel routing with kill-switch
+  - Web control panel on port 443
+
+ -- JampD Team <admin@jampd.example.com>  Sat, 20 Dec 2026 00:00:00 +0000

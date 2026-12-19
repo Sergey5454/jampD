@@ -1,0 +1,21 @@
+#!/bin/bash
+set -e
+
+echo "=== JampD Server Post-Removal ==="
+
+# Останавливаем сервис
+if systemctl is-active --quiet jampd-server; then
+    echo "Stopping jampd-server..."
+    systemctl stop jampd-server
+fi
+
+# Отключаем сервис
+systemctl disable jampd-server 2>/dev/null || true
+systemctl daemon-reload 2>/dev/null || true
+
+echo "✓ jampd-server stopped and disabled"
+echo ""
+echo "To remove configuration files as well, run:"
+echo "  sudo dpkg --purge jampd-server"
+echo ""
+echo "Configuration is preserved in /etc/jampd/"

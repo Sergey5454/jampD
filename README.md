@@ -121,6 +121,29 @@ GOOS=linux GOARCH=amd64 go build -o jampd-server ./cmd/jampd-server/
 go build ./...
 ```
 
+### Ubuntu 24.04 DEB Package
+
+Build and install as a native Debian package with automatic setup:
+
+```bash
+# Build on Ubuntu 24.04
+cd debian
+debuild -us -uc -b
+
+# Install
+cd ..
+sudo bash install-jampd.sh
+```
+
+The deb package includes:
+- `jampd-server` binary in `/usr/local/bin/`
+- systemd service (auto-starts on boot)
+- fail2ban configuration for sshd
+- Configuration directory `/etc/jampd/` with secure permissions
+- Post-install script that sets up everything automatically
+
+**Dependencies:** fail2ban (auto-installed)
+
 ### Project Structure
 
 ```

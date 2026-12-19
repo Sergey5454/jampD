@@ -1,0 +1,96 @@
+#!/bin/bash
+set -e
+
+echo "=== JampD Server Post-Installation Setup ==="
+
+# Создаем конфигурационную директорию
+if [ ! -d /etc/jampd ]; then
+    echo "[1/4] Creating configuration directory /etc/jampd..."
+    mkdir -p /etc/jampd
+    chown root:root /etc/jampd
+    chmod 0700 /etc/jampd
+    echo "  ✓ Created /etc/jampd (0700)"
+else
+    echo "[1/4] /etc/jampd already exists"
+fi
+
+# Создаем пустой keys.json если нет
+if [ ! -f /etc/jampd/keys.json ]; then
+    echo "[2/4] Creating empty keys.json..."
+    echo '{}' > /etc/jampd/keys.json
+    chmod 0600 /etc/jampd/keys.json
+    echo "  ✓ Created /etc/jampd/keys.json"
+else
+    echo "[2/4] keys.json already exists"
+fi
+
+# Создаем пустой server.json если нет
+if [ ! -f /etc/jampd/server.json ]; then
+    echo "[3/4] Creating default server.json..."
+    cat > /etc/jampd/server.json << 'EOF'
+{
+  "listen_addr": ":443",
+  "server_id": "jampd-server",
+  "acme_domain": "",
+  "config_path": "/etc/jampd/server.json"
+}
+EOF
+    chmod 0644 /etc/jampd/server.json
+    echo "  ✓ Created /etc/jampd/server.json"
+    echo ""
+    echo "  To configure ACME (Let's Encrypt), edit server.json:"
+    echo "    sudo nano /etc/jampd/server.json"
+    echo "  Set \"acme_domain\" to your domain (e.g., \"vpn.example.com\")"
+else
+    echo "[3/4] server.json already exists"
+fi
+
+# Настраиваем fail2ban для sshd (если не настроен)
+if [ ! -f /etc/fail2ban/jail.d/jampd.conf ]; then
+    echo "[4/4] Configuring fail2ban for sshd..."
+    cat > /etc/fail2ban/jail.d/jampd.conf << 'EOF'
+[sshd]
+enabled = true
+port = 22
+filter = sshd
+logpath = /var/log/auth.log
+maxretry = 3
+bantime = 3600
+findtime = 600
+EOF
+    chmod 0644 /etc/fail2ban/jail.d/jampd.conf
+    echo "  ✓ Created /etc/fail2ban/jail.d/jampd.conf"
+    
+    # Перезапускаем fail2ban если установлен
+    if systemctl is-active --quiet fail2ban; then
+        systemctl restart fail2ban
+        echo "  ✓ fail2ban restarted"
+    fi
+else
+    echo "[4/4] fail2ban config already exists"
+fi
+
+# Включаем и запускаем сервис
+echo ""
+echo "=== Starting JampD Server ==="
+systemctl daemon-reload
+systemctl enable jampd-server
+systemctl start jampd-server
+
+if systemctl is-active --quiet jampd-server; then
+    echo "✓ jampd-server is running"
+    echo ""
+    echo "Server is listening on:"
+    echo "  - Port 443 (TLS + WebSocket + Web Panel)"
+    echo "  - Port 80 (ACME HTTP-01, if configured)"
+    echo ""
+    echo "View logs: journalctl -u jampd-server -f"
+    echo "Manage service: systemctl status jampd-server"
+else
+    echo "✗ jampd-server failed to start"
+    echo "Check logs: journalctl -u jampd-server --no-pager | tail -20"
+    exit 1
+fi
+
+echo ""
+echo "=== Installation Complete ==="

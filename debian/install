@@ -1,0 +1,3 @@
+jampd-server usr/local/bin
+installer/server/jampd-server.service lib/systemd/system
+installer/server/install-ubuntu-24.04.sh usr/local/bin

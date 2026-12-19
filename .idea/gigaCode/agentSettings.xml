@@ -25,6 +25,15 @@
         <Execute>
           <option name="pattern" value="Remove-Item internal/ui/client/fallback.go" />
         </Execute>
+        <Execute>
+          <option name="pattern" value="dir jampd.exe,jampd-server.exe" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="git add *" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="git commit *" />
+        </Execute>
       </list>
     </option>
   </component>

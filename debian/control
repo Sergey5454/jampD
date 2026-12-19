@@ -1,0 +1,24 @@
+Source: jampd-server
+Section: net
+Priority: optional
+Maintainer: JampD Team <admin@jampd.example.com>
+Build-Depends: debhelper-compat (= 13), dh-make
+Standards-Version: 4.6.0
+Rules-Requires-Root: no
+
+Package: jampd-server
+Architecture: amd64
+Depends: ${misc:Depends}, fail2ban
+Description: JampD Encrypted Network Tunnel Server
+ JampD is a network client/server that creates a fully encrypted tunnel
+ from your machine to a VPS server. It bypasses DPI (Deep Packet Inspection)
+ by masquerading as regular browser HTTPS traffic.
+ .
+ Features:
+  - TLS 1.3 encryption with uTLS Chrome fingerprint
+  - Ed25519 authentication with challenge/response
+  - WebSocket transport with binary framing
+  - ACME (Let's Encrypt) certificate support
+  - Built-in fail2ban for sshd protection
+  - Full-tunnel routing with kill-switch
+  - Web control panel on port 443
