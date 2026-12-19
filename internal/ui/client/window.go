@@ -2,7 +2,6 @@ package client
 
 import (
 	"fmt"
-	"image/color"
 	"time"
 
 	"fyne.io/fyne/v2"
@@ -65,9 +64,9 @@ func (ui *AppUI) BuildUI() {
 
 	// Вкладки
 	tabView := container.NewTabContainer(
-		container.NewTabItemWithIcon("Status", theme.HomeIcon(), ui.buildStatusTab()),
-		container.NewTabItemWithIcon("Settings", theme.SettingsIcon(), ui.buildSettingsTab()),
-		container.NewTabItemWithIcon("Diagnostics", theme.HelpIcon(), ui.buildDiagnosticsTab()),
+		container.NewTabItem("Status", ui.buildStatusTab()),
+		container.NewTabItem("Settings", ui.buildSettingsTab()),
+		container.NewTabItem("Diagnostics", ui.buildDiagnosticsTab()),
 	)
 
 	// Статус-бар
