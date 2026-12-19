@@ -51,7 +51,7 @@ if (-not $hasDebuild) {
 # Копирование проекта в WSL
 Write-Host "[5/6] Copying project to WSL..." -ForegroundColor Yellow
 $projectPath = Split-Path -Parent $MyInvocation.MyCommand.Path
-$wslProjectPath = "/home/$defaultDistro/jampd-build"
+$wslProjectPath = "/home/$defaultDistro/jampd-server-0.1.0-1"
 
 # Копируем в WSL (в ext4 — быстрее)
 wsl -d $defaultDistro rm -rf "$wslProjectPath" > $null 2>&1
