@@ -105,6 +105,21 @@ func (lm *LoggerManager) Fatal(format string, args ...interface{}) {
 	os.Exit(1)
 }
 
+// Fatalf — алиас для Fatal с форматированием
+func (lm *LoggerManager) Fatalf(format string, args ...interface{}) {
+	lm.Fatal(format, args...)
+}
+
+// Errorf — алиас для Error с форматированием
+func (lm *LoggerManager) Errorf(format string, args ...interface{}) {
+	lm.Error(format, args...)
+}
+
+// Warnf — алиас для Warn с форматированием
+func (lm *LoggerManager) Warnf(format string, args ...interface{}) {
+	lm.Warn(format, args...)
+}
+
 // log — внутренний метод логирования
 func (lm *LoggerManager) log(level LogLevel, format string, args ...interface{}) {
 	lm.mu.Lock()
