@@ -8,7 +8,6 @@ import (
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/layout"
-	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
 )
 
@@ -63,7 +62,7 @@ func (ui *AppUI) BuildUI() {
 	buttons := container.NewHBox(ui.connectBtn, ui.disconnectBtn)
 
 	// Вкладки
-	tabView := container.NewTabContainer(
+	tabView := container.NewAppTabs(
 		container.NewTabItem("Status", ui.buildStatusTab()),
 		container.NewTabItem("Settings", ui.buildSettingsTab()),
 		container.NewTabItem("Diagnostics", ui.buildDiagnosticsTab()),
