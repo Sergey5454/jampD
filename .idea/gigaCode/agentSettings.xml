@@ -22,6 +22,9 @@
         <Execute>
           <option name="pattern" value="Get-Content C:/Users/79133/Documents/GitHub/jamp/jampD/DECISIONS.md" />
         </Execute>
+        <Execute>
+          <option name="pattern" value="Remove-Item internal/ui/client/fallback.go" />
+        </Execute>
       </list>
     </option>
   </component>
