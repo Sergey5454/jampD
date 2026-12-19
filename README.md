@@ -1,42 +1,259 @@
 # JampD — Encrypted Network Tunnel
 
-Мультиплатформенный сетевой клиент, который поднимает TUN-интерфейс и направляет весь трафик системы через зашифрованный туннель до шлюза на VPS.
+**A multipatform network client that creates a TUN interface and routes all system traffic through an encrypted tunnel to a VPS gateway.**
 
-## Архитектура
+---
+
+## English
+
+### Overview
+
+JampD is a network client that establishes a fully encrypted tunnel from your machine to a VPS server. It bypasses DPI (Deep Packet Inspection) by masquerading as regular browser HTTPS traffic using uTLS with real Chrome fingerprints.
+
+**Key features:**
+- **DPI evasion** — uTLS with Chrome fingerprint, WebSocket transport, ALPN h2
+- **Full-tunnel routing** — all traffic (including DNS) goes through the encrypted tunnel
+- **Ed25519 authentication** — challenge/response with Keccak256, no passwords
+- **Self-signed or ACME certificates** — Let's Encrypt support for domain-based setups
+- **Kill-switch** — blocks all traffic when the tunnel drops (routing-based)
+- **Geo-spoofing** — header-level timezone, language, and browser fingerprint
+- **Web control panel** — local web UI for status, diagnostics, and settings
+- **Cross-platform architecture** — Windows 10/11 first, Linux/macOS ports planned
+
+### Architecture
 
 ```
-cmd/jampd/           → GUI/трей-приложение клиента
-cmd/jampd-server/    → сервер (точка входа)
-internal/app/        → жизненный цикл, оркестрация
-internal/server/     → встроенный сервер (TLS, auth, API)
-internal/tunnel/     → TUN интерфейс и маршруты
-internal/transport/  → uTLS + WebSocket + бинарный фрейминг
-internal/handshake/  → протокол рукопожатия (Ed25519 + Keccak256)
-internal/crypto/     → криптография (Ed25519, keystore)
-internal/fingerprint/ → header-level fingerprinting
-internal/config/     → конфигурация и профили
-internal/ui/         → трей-иконка + веб-панель
-internal/diagnostics/ → тест утечек, логирование, отчёты
-pkg/protocol/        → общие типы протокола
+Client (Windows 10/11)                Server (Ubuntu 24.04)
+┌─────────────────────┐               ┌──────────────────────┐
+│  uTLS + WebSocket   │──TLS 443──→  │  Embedded HTTPS      │
+│  Chrome fingerprint │  :443        │  /auth /challenge     │
+│                     │              │  /sign /tunnel        │
+│  TUN (Wintun)       │←──tunnel──   │  ACME (Let's Encrypt)│
+│  Full-tunnel routes │  encrypted   │  Ed25519 auth         │
+│  Kill-switch        │              │  Geo profile          │
+│  DNS proxy          │              │  Backup/restore       │
+└─────────────────────┘               └──────────────────────┘
 ```
 
-## Стэк
-
-- **Язык:** Go 1.21+
-- **Транспорт:** uTLS (Chrome fingerprint) + WebSocket + ALPN h2
-- **Аутентификация:** Ed25519 + Keccak256 challenge/response
-- **TUN:** Wintun (Windows 10/11)
-- **Шифрование:** TLS-транспорт + self-signed cert + PIN verification
-- **Сервер:** Ubuntu 24.04, systemd, встроенный ACME (Let's Encrypt)
-
-## Установка
-
-### Зависимости
+### Quick Start
 
 ```bash
-# Go 1.21+
-go mod download
+# 1. Install Go 1.21+
+winget install GoLang.Go
+
+# 2. Clone and build
+git clone https://github.com/your-org/jampd.git
+cd jampd
+go build -o jampd-server.exe ./cmd/jampd-server/
+go build -o jampd.exe ./cmd/jampd/
+
+# 3. Start server
+./jampd-server.exe --config server.json
+
+# 4. Start client (on Windows, as Administrator)
+./jampd.exe
 ```
+
+### Server Setup (Ubuntu 24.04)
+
+```bash
+# Install server (requires root)
+sudo bash installer/server/install-ubuntu-24.04.sh
+
+# The script will:
+# - Check ports 80/443 are free
+# - Install fail2ban (sshd only)
+# - Create /etc/jampd directory
+# - Install systemd service
+# - Verify the server is running
+```
+
+### Configuration
+
+**server.json** (server configuration):
+```json
+{
+  "listen_addr": ":443",
+  "server_id": "my-server",
+  "acme_domain": "vpn.example.com",
+  "config_path": "/etc/jampd/server.json"
+}
+```
+
+**keys.json** (client keys):
+```json
+{
+  "keys": [
+    {
+      "key_id": "abc123...",
+      "public_key": "base64-encoded-public-key",
+      "active": true
+    }
+  ]
+}
+```
+
+### Ports
+
+| Port | Protocol | Purpose |
+|------|----------|---------|
+| 443 | TLS + WebSocket | Encrypted tunnel + web panel |
+| 80 | HTTP | ACME HTTP-01 challenge (optional) |
+
+### Security
+
+- **Transport encryption:** TLS 1.3 (uTLS with Chrome fingerprint)
+- **Authentication:** Ed25519 challenge/response (Keccak256)
+- **Key storage:** File-based keystore (0600 permissions)
+- **Certificate:** Self-signed (default) or Let's Encrypt via ACME
+- **Kill-switch:** Blocks traffic on tunnel disconnect (routing-based)
+
+### Building
+
+```bash
+# Client (Windows)
+go build -o jampd.exe ./cmd/jampd/
+
+# Server (Linux)
+GOOS=linux GOARCH=amd64 go build -o jampd-server ./cmd/jampd-server/
+
+# All packages
+go build ./...
+```
+
+### Project Structure
+
+```
+jampD/
+├── cmd/
+│   ├── jampd/              # Client (GUI/tray)
+│   └── jampd-server/       # Server
+├── internal/
+│   ├── app/                # Orchestration + reconnection
+│   ├── server/             # HTTPS server + auth + ACME
+│   ├── tunnel/             # TUN + routes + kill-switch
+│   ├── transport/          # uTLS + WebSocket + framing
+│   ├── handshake/          # Challenge/response protocol
+│   ├── crypto/             # Ed25519 + keystore
+│   ├── fingerprint/        # Header-level geo-spoofing
+│   ├── config/             # Configuration management
+│   ├── ui/                 # System tray + web panel
+│   └── diagnostics/        # Leak tests + logging
+├── pkg/protocol/           # Wire protocol types
+├── installer/              # Ubuntu 24.04 installer
+├── build/                  # Windows build scripts
+└── docs/                   # Documentation
+```
+
+### License
+
+MIT
+
+---
+
+## Русский
+
+### Описание
+
+JampD — сетевой клиент, который создаёт зашифрованный туннель от вашего компьютера до сервера на VPS. Обходит DPI (Deep Packet Inspection), маскируясь под обычный браузерный HTTPS-трафик с помощью uTLS с отпечатком Chrome.
+
+**Ключевые возможности:**
+- **Обход DPI** — uTLS с отпечатком Chrome, WebSocket-транспорт, ALPN h2
+- **Полный туннель** — весь трафик (включая DNS) идёт через зашифрованный туннель
+- **Аутентификация Ed25519** — challenge/response с Keccak256, без паролей
+- **Сертификаты** — самоподписанные (по умолчанию) или Let's Encrypt через ACME
+- **Kill-switch** — блокирует весь трафик при разрыве туннеля (на уровне маршрутов)
+- **Подмена геолокации** — часовой пояс, язык и браузерный отпечаток на уровне заголовков
+- **Веб-панель** — локальная веб-морда для статуса, диагностики и настроек
+- **Кроссплатформенная архитектура** — Windows 10/11, порты на Linux/macOS в планах
+
+### Архитектура
+
+```
+Клиент (Windows 10/11)                Сервер (Ubuntu 24.04)
+┌─────────────────────┐               ┌──────────────────────┐
+│  uTLS + WebSocket   │──TLS 443──→  │  Встроенный HTTPS    │
+│  Отпечаток Chrome   │  :443        │  /auth /challenge     │
+│                     │              │  /sign /tunnel        │
+│  TUN (Wintun)       │←──туннель──  │  ACME (Let's Encrypt)│
+│  Полный туннель     │  зашифрованный│  Ed25519 аутентиф.  │
+│  Kill-switch        │              │  Профиль гео          │
+│  DNS-прокси         │              │  Бэкап/восстановление │
+└─────────────────────┘               └──────────────────────┘
+```
+
+### Быстрый старт
+
+```bash
+# 1. Установить Go 1.21+
+winget install GoLang.Go
+
+# 2. Собрать и запустить
+git clone https://github.com/your-org/jampd.git
+cd jampd
+go build -o jampd-server.exe ./cmd/jampd-server/
+go build -o jampd.exe ./cmd/jampd/
+
+# 3. Запустить сервер
+./jampd-server.exe --config server.json
+
+# 4. Запустить клиент (в Windows — от администратора)
+./jampd.exe
+```
+
+### Установка сервера (Ubuntu 24.04)
+
+```bash
+# Установка сервера (требует root)
+sudo bash installer/server/install-ubuntu-24.04.sh
+
+# Скрипт выполнит:
+# - Проверит, что порты 80/443 свободны
+# - Установит fail2ban (только sshd)
+# - Создаст директорию /etc/jampd
+# - Установит systemd-сервис
+# - Проверит, что сервер запущен
+```
+
+### Конфигурация
+
+**server.json** (конфигурация сервера):
+```json
+{
+  "listen_addr": ":443",
+  "server_id": "my-server",
+  "acme_domain": "vpn.example.com",
+  "config_path": "/etc/jampd/server.json"
+}
+```
+
+**keys.json** (клиентские ключи):
+```json
+{
+  "keys": [
+    {
+      "key_id": "abc123...",
+      "public_key": "base64-открытый-ключ",
+      "active": true
+    }
+  ]
+}
+```
+
+### Порты
+
+| Порт | Протокол | Назначение |
+|------|----------|------------|
+| 443 | TLS + WebSocket | Зашифрованный туннель + веб-панель |
+| 80 | HTTP | ACME HTTP-01 challenge (опционально) |
+
+### Безопасность
+
+- **Шифрование транспорта:** TLS 1.3 (uTLS с отпечатком Chrome)
+- **Аутентификация:** Ed25519 challenge/response (Keccak256)
+- **Хранение ключей:** Файловое хранилище (права 0600)
+- **Сертификат:** Самоподписанный (по умолчанию) или Let's Encrypt через ACME
+- **Kill-switch:** Блокирует трафик при разрыве туннеля (на уровне маршрутов)
 
 ### Сборка
 
@@ -46,15 +263,12 @@ go build -o jampd.exe ./cmd/jampd/
 
 # Сервер (Linux)
 GOOS=linux GOARCH=amd64 go build -o jampd-server ./cmd/jampd-server/
+
+# Все пакеты
+go build ./...
 ```
 
-### Установка сервера (Ubuntu 24.04)
-
-```bash
-sudo bash installer/server/install-ubuntu-24.04.sh
-```
-
-## Структура проекта
+### Структура проекта
 
 ```
 jampD/
@@ -62,28 +276,22 @@ jampD/
 │   ├── jampd/              # Клиент (GUI/трей)
 │   └── jampd-server/       # Сервер
 ├── internal/
-│   ├── app/                # Оркестрация
-│   ├── server/             # Встроенный сервер
-│   ├── tunnel/             # TUN + маршруты
-│   ├── transport/          # uTLS + WebSocket
-│   ├── handshake/          # Рукопожатие
-│   ├── crypto/             # Криптография
-│   ├── fingerprint/        # Fingerprinting
-│   ├── config/             # Конфигурация
-│   ├── ui/                 # UI (трей + веб)
-│   └── diagnostics/        # Диагностика
-├── pkg/
-│   └── protocol/           # Протокол
-├── platform/               # Платформенные обёртки
-├── installer/              # Установщики
-├── build/                  # Скрипты сборки
+│   ├── app/                # Оркестрация + переподключение
+│   ├── server/             # HTTPS-сервер + auth + ACME
+│   ├── tunnel/             # TUN + маршруты + kill-switch
+│   ├── transport/          # uTLS + WebSocket + фрейминг
+│   ├── handshake/          # Протокол challenge/response
+│   ├── crypto/             # Ed25519 + хранилище ключей
+│   ├── fingerprint/        # Подмена гео на уровне заголовков
+│   ├── config/             # Управление конфигурацией
+│   ├── ui/                 # Системный трей + веб-панель
+│   └── diagnostics/        # Тесты утечек + логирование
+├── pkg/protocol/           # Типы wire-протокола
+├── installer/              # Установщик Ubuntu 24.04
+├── build/                  # Скрипты сборки Windows
 └── docs/                   # Документация
 ```
 
-## Лицензия
+### Лицензия
 
 MIT
-
-## Статус
-
-v0.1 — alpha. Проект в активной разработке.
