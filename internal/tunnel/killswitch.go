@@ -3,7 +3,6 @@
 package tunnel
 
 import (
-	"fmt"
 	"log"
 	"net"
 	"sync"

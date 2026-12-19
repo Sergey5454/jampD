@@ -53,5 +53,9 @@ func CreateUTLSConfig(profile FingerprintProfile) error {
 // DialUTLS устанавливает uTLS соединение с отпечатком
 // TODO: реализовать с github.com/jxskims/utls
 func DialUTLS(addr string, profile FingerprintProfile) error {
-	return CreateUTLSConfig(profile)
+	if err := CreateUTLSConfig(profile); err != nil {
+		return err
+	}
+	_ = addr // серверный адрес
+	return nil
 }

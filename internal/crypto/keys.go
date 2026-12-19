@@ -78,6 +78,9 @@ type RotationContext struct {
 	ExpiresAt   time.Time // когда старый ключ перестаёт действовать
 }
 
+// RotationTimeoutMin — переходный период ротации ключа (минуты)
+const RotationTimeoutMin = 5
+
 // NewRotationContext создаёт новый контекст ротации
 func NewRotationContext(oldKey, newKey *KeyPair) *RotationContext {
 	return &RotationContext{

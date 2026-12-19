@@ -6,8 +6,6 @@ import (
 	"fmt"
 	"log"
 	"sync"
-	"syscall"
-	"unsafe"
 )
 
 // WintunAdapter представляет TUN адаптер через Wintun

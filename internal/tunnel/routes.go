@@ -49,8 +49,10 @@ func (rm *RouteManager) SetupFullTunnel(serverHostIP net.IP) error {
 	rm.defaultRoute = defaultRoute
 
 	// Создаём host-маршрут до сервера (не трогаем)
-	serverHost, _ := net.NewIPNet(serverHostIP.String() + "/32")
-	rm.serverAddr = serverHost
+	rm.serverAddr = &net.IPNet{
+		IP:   serverHostIP,
+		Mask: net.CIDRMask(32, 32),
+	}
 
 	// Добавляем default route через TUN
 	tunRoute := &Route{
@@ -62,10 +64,8 @@ func (rm *RouteManager) SetupFullTunnel(serverHostIP net.IP) error {
 	rm.routes = append(rm.routes, tunRoute)
 
 	// IPv6 default route
-	ipv6Zero := net.IPv6zero
-	ipv6All, _ := net.NewIPNet("::/0")
 	ipv6Route := &Route{
-		Dest:    ipv6All,
+		Dest:    &net.IPNet{IP: net.IPv6zero, Mask: net.CIDRMask(0, 128)},
 		NextHop: net.IPv6zero,
 		IfIndex: rm.tunAdapter.IfIndex(),
 		Metric:  1,
