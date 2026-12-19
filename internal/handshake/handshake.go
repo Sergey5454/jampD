@@ -29,8 +29,7 @@ func NewHandshakeManager(keyPair *crypto.KeyPair, pinManager *transport.PinManag
 // Execute выполняет полную последовательность рукопожатия
 func (hm *HandshakeManager) Execute(ctx context.Context, serverAddr string) (*transport.WebSocketConnection, error) {
 	// Шаг 1: uTLS соединение с отпечатком Chrome
-	utlsConn, err := transport.DialUTLS(serverAddr, hm.profile)
-	if err != nil {
+	if err := transport.DialUTLS(serverAddr, hm.profile); err != nil {
 		return nil, fmt.Errorf("utls dial: %w", err)
 	}
 
@@ -38,7 +37,7 @@ func (hm *HandshakeManager) Execute(ctx context.Context, serverAddr string) (*tr
 	// TODO: verify cert PIN
 
 	// Шаг 3: AuthRequest — отправляем идентификатор ключа
-	authResp, err := hm.sendAuthRequest(utlsConn)
+	authResp, err := hm.sendAuthRequest(nil)
 	if err != nil {
 		return nil, fmt.Errorf("auth request: %w", err)
 	}
@@ -48,13 +47,13 @@ func (hm *HandshakeManager) Execute(ctx context.Context, serverAddr string) (*tr
 	}
 
 	// Шаг 4: Получаем challenge
-	challenge, err := hm.getChallenge(utlsConn, authResp.ChallengeID)
+	challenge, err := hm.getChallenge(nil, authResp.ChallengeID)
 	if err != nil {
 		return nil, fmt.Errorf("get challenge: %w", err)
 	}
 
 	// Шаг 5: Подписываем challenge
-	signResp, err := hm.signChallenge(utlsConn, challenge)
+	signResp, err := hm.signChallenge(nil, challenge)
 	if err != nil {
 		return nil, fmt.Errorf("sign challenge: %w", err)
 	}
@@ -64,7 +63,7 @@ func (hm *HandshakeManager) Execute(ctx context.Context, serverAddr string) (*tr
 	}
 
 	// Шаг 6: Version negotiation
-	versionResp, err := hm.negotiateVersion(utlsConn)
+	versionResp, err := hm.negotiateVersion(nil)
 	if err != nil {
 		return nil, fmt.Errorf("version negotiation: %w", err)
 	}
@@ -84,7 +83,7 @@ func (hm *HandshakeManager) Execute(ctx context.Context, serverAddr string) (*tr
 
 // sendAuthRequest отправляет AuthRequest
 func (hm *HandshakeManager) sendAuthRequest(conn *transport.WebSocketConnection) (*protocol.AuthResponse, error) {
-	req := protocol.AuthRequest{
+	_ = protocol.AuthRequest{
 		KeyID: hm.keyPair.KeyID,
 	}
 	// TODO: отправить через WebSocket
@@ -114,7 +113,7 @@ func (hm *HandshakeManager) signChallenge(conn *transport.WebSocketConnection, c
 		return nil, fmt.Errorf("sign challenge: %w", err)
 	}
 
-	req := protocol.SignRequest{
+	_ = protocol.SignRequest{
 		ChallengeID: challenge.ChallengeID,
 		Signature:   signature,
 	}
@@ -124,7 +123,7 @@ func (hm *HandshakeManager) signChallenge(conn *transport.WebSocketConnection, c
 
 // negotiateVersion согласует версию протокола
 func (hm *HandshakeManager) negotiateVersion(conn *transport.WebSocketConnection) (*protocol.VersionReject, error) {
-	req := protocol.VersionNegotiate{
+	_ = protocol.VersionNegotiate{
 		ClientVersion: protocol.ProtocolVersion,
 	}
 	// TODO: отправить через WebSocket

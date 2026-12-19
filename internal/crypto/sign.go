@@ -7,12 +7,12 @@ import (
 	"golang.org/x/crypto/sha3"
 )
 
-// NewKeccak256 — алиас для совместимости
-var NewKeccak256 = sha3.NewKeccak256
+// NewKeccak256 — pure Keccak-256 (до NIST), НЕ Ethereum padding
+var NewKeccak256 = sha3.NewLegacyKeccak256
 
 // ChallengeHash вычисляет Keccak256(Nonce || Timestamp || ServerID)
-// Использует golang.org/x/crypto/sha3.NewKeccak256() — pure Keccak-256,
-// НЕ NIST SHA-3 (sha3.Sum256), НЕ Ethereum padding.
+// Использует sha3.NewLegacyKeccak256() — pure Keccak-256 (до NIST),
+// НЕ NIST SHA-3 (sha3.New256), НЕ Ethereum padding.
 // Timestamp — 8 байт big-endian.
 func ChallengeHash(nonce []byte, timestamp uint64, serverID string) ([]byte, error) {
 	h := NewKeccak256()

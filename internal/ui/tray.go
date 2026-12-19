@@ -3,10 +3,6 @@
 package ui
 
 import (
-	"image"
-	"image/color"
-	"image/draw"
-	"image/png"
 	"log"
 	"sync"
 	// systray — используется для трей-иконки
@@ -15,15 +11,15 @@ import (
 
 // TrayManager управляет иконкой в трее
 type TrayManager struct {
-	mu       sync.Mutex
+	mu        sync.Mutex
 	isRunning bool
-	menuItems map[string]*systray.MenuItem
+	menuItems map[string]interface{}
 }
 
 // NewTrayManager создает менеджер трея
 func NewTrayManager() *TrayManager {
 	return &TrayManager{
-		menuItems: make(map[string]*systray.MenuItem),
+		menuItems: make(map[string]interface{}),
 	}
 }
 
@@ -47,15 +43,10 @@ func (tm *TrayManager) SetStatus(status string) {
 	log.Printf("Tray status: %s", status)
 }
 
-// getIcon возвращает иконку для трея (простой квадрат)
+// getIcon возвращает иконку для трея (заглушка)
 func getIcon() []byte {
-	img := image.NewRGBA(image.Rect(0, 0, 16, 16))
-	draw.Draw(img, img.Bounds(), &image.Uniform{C: color.White}, image.Point{}, draw.Src)
-	buf, err := png.EncodeToPNG(img)
-	if err != nil {
-		return []byte{}
-	}
-	return buf
+	// TODO: реальный PNG
+	return []byte{}
 }
 
 

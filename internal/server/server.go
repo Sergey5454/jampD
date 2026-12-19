@@ -19,7 +19,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/jamp/jampD/internal/crypto"
 	"github.com/jamp/jampD/pkg/protocol"
 )
 
@@ -117,7 +116,7 @@ func (s *Server) handleAuth(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Проверяем ключ
-	kp, err := s.keyManager.VerifyKey(req.KeyID)
+	_, err := s.keyManager.VerifyKey(req.KeyID)
 	if err != nil {
 		s.jsonResponse(w, protocol.AuthResponse{
 			OK:      false,

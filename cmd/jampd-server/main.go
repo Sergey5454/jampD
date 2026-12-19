@@ -18,7 +18,7 @@ func main() {
 	log.Printf("Config: %s", *configPath)
 
 	// Создание сервера
-	srv := server.NewServer(":443")
+	_ = server.NewServer(":443")
 
 	// Запуск сервера
 	log.Println("Server listening on :443")
