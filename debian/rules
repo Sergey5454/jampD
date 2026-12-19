@@ -5,11 +5,11 @@
 
 override_dh_auto_build:
 	# Build the server binary
-	cd .. && GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o jampd-server ./cmd/jampd-server/
+	GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o jampd-server ./cmd/jampd-server/
 
 override_dh_auto_install:
 	# Install the binary
-	install -D -m 755 ../jampd-server debian/jampd-server/usr/local/bin/jampd-server
+	install -D -m 755 jampd-server debian/jampd-server/usr/local/bin/jampd-server
 	# Install systemd service
 	install -D -m 644 installer/server/jampd-server.service debian/jampd-server/lib/systemd/system/jampd-server.service
 	# Install installer script

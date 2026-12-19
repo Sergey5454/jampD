@@ -1,0 +1,24 @@
+ dpkg-buildpackage -us -uc -ui -b
+dpkg-buildpackage: info: source package jampd-server
+dpkg-buildpackage: info: source version 0.1.0-1
+dpkg-buildpackage: info: source distribution unstable
+dpkg-buildpackage: info: source changed by JampD Team <admin@jampd.example.com>
+ dpkg-source --before-build .
+dpkg-buildpackage: info: host architecture amd64
+ debian/rules clean
+dh clean
+   dh_clean
+ debian/rules binary
+dh binary
+   dh_update_autotools_config
+   dh_autoreconf
+   debian/rules override_dh_auto_build
+make[1]: Entering directory '/mnt/c/Users/79133/Documents/GitHub/jamp/jampD/jampd-server-0.1.0-1'
+# Build the server binary
+cd .. && GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o jampd-server ./cmd/jampd-server/
+error obtaining VCS status: exit status 128
+	Use -buildvcs=false to disable VCS stamping.
+make[1]: *** [debian/rules:8: override_dh_auto_build] Error 1
+make[1]: Leaving directory '/mnt/c/Users/79133/Documents/GitHub/jamp/jampD/jampd-server-0.1.0-1'
+make: *** [debian/rules:4: binary] Error 2
+dpkg-buildpackage: error: debian/rules binary subprocess returned exit status 2
