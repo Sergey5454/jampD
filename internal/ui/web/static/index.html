@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JampD — Control Panel</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #1a1a2e; color: #eee; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .container { max-width: 600px; width: 100%; padding: 2rem; }
+        .card { background: #16213e; border-radius: 12px; padding: 2rem; box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+        h1 { font-size: 1.5rem; margin-bottom: 1.5rem; color: #00d4ff; }
+        .status { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; padding: 1rem; background: #0f3460; border-radius: 8px; }
+        .status-dot { width: 12px; height: 12px; border-radius: 50%; background: #e94560; }
+        .status-dot.connected { background: #00ff88; }
+        .btn { display: inline-block; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; transition: all 0.2s; }
+        .btn-primary { background: #00d4ff; color: #1a1a2e; }
+        .btn-primary:hover { background: #00b8d4; }
+        .btn-danger { background: #e94560; color: #fff; }
+        .btn-danger:hover { background: #c73e54; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .actions { display: flex; gap: 1rem; }
+        .info { margin-top: 1.5rem; padding: 1rem; background: #0f3460; border-radius: 8px; }
+        .info-row { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #16213e; }
+        .info-row:last-child { border-bottom: none; }
+        .info-label { color: #888; }
+        .info-value { color: #00d4ff; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>JampD — Encrypted Tunnel</h1>
+            <div class="status">
+                <div class="status-dot" id="statusDot"></div>
+                <span id="statusText">Disconnected</span>
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary" id="connectBtn" onclick="connect()">Connect</button>
+                <button class="btn btn-danger" id="disconnectBtn" onclick="disconnect()" disabled>Disconnect</button>
+            </div>
+            <div class="info">
+                <div class="info-row">
+                    <span class="info-label">State</span>
+                    <span class="info-value" id="infoState">disconnected</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Uptime</span>
+                    <span class="info-value" id="infoUptime">—</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Geo</span>
+                    <span class="info-value" id="infoGeo">—</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        async function connect() {
+            await fetch('/api/connect', { method: 'POST' });
+            updateStatus('connected');
+        }
+        async function disconnect() {
+            await fetch('/api/disconnect', { method: 'POST' });
+            updateStatus('disconnected');
+        }
+        function updateStatus(state) {
+            const dot = document.getElementById('statusDot');
+            const text = document.getElementById('statusText');
+            const infoState = document.getElementById('infoState');
+            if (state === 'connected') {
+                dot.classList.add('connected');
+                text.textContent = 'Connected';
+                infoState.textContent = 'connected';
+                document.getElementById('connectBtn').disabled = true;
+                document.getElementById('disconnectBtn').disabled = false;
+            } else {
+                dot.classList.remove('connected');
+                text.textContent = 'Disconnected';
+                infoState.textContent = 'disconnected';
+                document.getElementById('connectBtn').disabled = false;
+                document.getElementById('disconnectBtn').disabled = true;
+            }
+        }
+        // Poll status
+        setInterval(async () => {
+            try {
+                const resp = await fetch('/api/status');
+                const data = await resp.json();
+                updateStatus(data.state || 'disconnected');
+            } catch(e) {}
+        }, 5000);
+    </script>
+</body>
+</html>

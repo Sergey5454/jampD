@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="GigaCodeAgentSettings">
+    <option name="autoApproveEdits" value="true" />
+    <option name="autoApprovedCommands">
+      <list>
+        <Execute>
+          <option name="pattern" value="powershell -Command &quot;(Get-Content 'C:/Users/79133/Documents/GitHub/jamp/jampD/DECISIONS.md' | Measure-Object -Line).Lines&quot;" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="cd *" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="go mod *" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="go version" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="winget install *" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="Get-Content C:/Users/79133/Documents/GitHub/jamp/jampD/DECISIONS.md" />
+        </Execute>
+      </list>
+    </option>
+  </component>
+</project>

@@ -1,0 +1,13 @@
+[Unit]
+Description=JampD Server
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/jampd-server --config /etc/jampd/server.json
+Restart=on-fail
+RestartSec=5
+WantedBy=multi-user.target
+
+[Install]
+WantedBy=multi-user.target
